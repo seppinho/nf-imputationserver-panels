@@ -58,4 +58,28 @@ nextflow_pipeline {
             assert output.resolve("sites/hapmap300.chr1.recode.sites.gz").size() > 0
         }
     }
+
+    test("Use only selected samples for panel creation and site frequencies") {
+        when {
+            params {
+                project = "test-samples"
+                map = "$projectDir/tests/input/example-map.txt"
+                files = "$projectDir/tests/input/vcf/*.vcf.gz"
+                samples = "$projectDir/tests/input/samples.txt"
+            }
+        }
+        then {
+            assert workflow.success
+            def output = path("$launchDir/output/test-samples")
+            def sites = output.resolve("sites/hapmap300.chr1.recode.sites.gz")
+            sites.withInputStream { stream ->
+                new java.util.zip.GZIPInputStream(stream).withReader { reader ->
+                    reader.readLine()
+                    assert reader.readLine().tokenize().last() == "0.25"
+                }
+            }
+            assert output.resolve("msavs/hapmap300.chr1.recode.msav").size() > 0
+            assert output.resolve("bcfs/hapmap300.chr1.recode.bcf").size() > 0
+        }
+    }
 }

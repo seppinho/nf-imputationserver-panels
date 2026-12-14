@@ -14,6 +14,7 @@ include { CREATE_SITES  } from '../modules/local/create_sites'
 include { SHUFFLE  } from '../modules/local/shuffle'
 include { COMPRESS } from '../modules/local/compress'
 include { CONVERT } from '../modules/local/convert'
+include { SELECT_SAMPLES } from '../modules/local/select_samples'
 
 workflow NF_IMPUTATIONSERVER_PANELS {
 
@@ -39,6 +40,20 @@ workflow NF_IMPUTATIONSERVER_PANELS {
         if (!eagleMap.isFile()) {
             error '--map must point to a single file'
         }
+        if (params.samples instanceof Boolean) {
+            error 'Provide a sample ID file with --samples'
+        }
+        if (params.samples) {
+            def samples = file(params.samples, checkIfExists: true, glob: false)
+            if (!samples.isFile()) {
+                error '--samples must point to a single file'
+            }
+            if (samples.withReader { reader -> reader.iterator().any { it.trim() } }) {
+                SELECT_SAMPLES(files, samples)
+                files = SELECT_SAMPLES.out
+            }
+        }
+
         COPY_EAGLE_MAP(eagleMap)
         CREATE_EAGLE_BCF(files)
         CREATE_SITES(files)
