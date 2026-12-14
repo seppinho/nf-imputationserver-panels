@@ -3,12 +3,14 @@ nextflow_pipeline {
     name "Test Workflow main.nf"
     script "main.nf"
 
-    test("Should create three shuffeled msav files") {
+    test("Should create three msav files") {
 
         when {
             params {
                 project  = "test-job"
-                mode = "recom"
+                mode = "create"
+                map = "$projectDir/tests/input/example-map.txt"
+                recom = false
                 files = "$projectDir/tests/input/three/*.vcf.gz"
             }   
         }
@@ -20,7 +22,7 @@ nextflow_pipeline {
 
     }
 
-    test("Should create three msav files from m3vcf") {
+    test("Should create two msav files from m3vcf") {
 
         when {
             params {
@@ -38,4 +40,22 @@ nextflow_pipeline {
     }
 
 
+    test("Create sites and MSAV from compressed BCF") {
+        when {
+            params {
+                project = "test-bcf"
+                mode = "create"
+                map = "$projectDir/tests/input/example-map.txt"
+                files = "$projectDir/tests/input/bcf-gz/*.bcf.gz"
+            }
+        }
+        then {
+            assert workflow.success
+            def output = path("$launchDir/output/test-bcf")
+            assert output.resolve("map/example-map.txt").text == path("$projectDir/tests/input/example-map.txt").text
+            assert output.resolve("cloudgene.yaml").text.contains("/map/example-map.txt")
+            assert output.resolve("msavs/hapmap300.chr1.recode.msav").size() > 0
+            assert output.resolve("sites/hapmap300.chr1.recode.sites.gz").size() > 0
+        }
+    }
 }

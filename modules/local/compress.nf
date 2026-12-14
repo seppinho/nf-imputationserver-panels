@@ -9,9 +9,9 @@ process COMPRESS {
     path("*.msav")
     
     script:
-    def input_name = "$input".endsWith("vcf.gz") ? "$input".replaceAll('.vcf.gz', '') : "$input.baseName"
+    def input_name = ImputationPanelsUtil.inputStem(input)
      """
-    minimac4 --compress-reference ${input} > ${input_name}.msav
+    minimac4 --compress-reference "${input}" -o "${input_name}.msav"
     rm ${input}
     """
 

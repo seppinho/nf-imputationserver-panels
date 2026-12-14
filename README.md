@@ -1,24 +1,32 @@
 # nf-imputationserver-panels
-This repository includes a Nextflow pipeline to shuffle reference panels and compress it as msav files for Minimac4. It works with all data formats rand-recom supports (tested with vcf.gz, bcf). 
+This Nextflow pipeline creates Minimac4 reference panels or converts existing M3VCF files to MSAV.
+
+- `--mode create` (default) accepts VCF and BCF, including `.vcf.gz` and `.bcf.gz`. It writes MSAV files, indexed sites from the original inputs and a Cloudgene manifest. Use one chromosome per file with consistent names such as `panel.chr1.bcf.gz` and `panel.chr2.bcf.gz`.
+- In create mode, Eagle uses the original inputs even when recombination is enabled. VCF files are converted to BCF and existing BCF files are copied unchanged. Each file in `bcfs/` gets a new CSI index. Supply an Eagle genetic map with `--map` matching `--build hg19` (default) or `--build hg38`. The pipeline copies it to `map/` under its original name and sets `refEagle` and `mapEagle` in `cloudgene.yaml`.
+- `--recom true` enables rand-recom before compression in create mode. The default is `false`. The default target length is 20,000,000 bp.
+- `--mode convert` converts `.m3vcf.gz` inputs to MSAV only. It ignores recombination settings.
 
 ## Getting started
 ```
 git clone https://github.com/seppinho/imputation-panels
 docker build -t genepi/imputation-panels .
-nextflow run main.nf -c tests/test_three_vcfs.config -profile development
+nextflow run main.nf -c tests/test_three_vcfs.config -profile development --map /path/to/hg19.txt.gz
 ```
 ## Profiles
 We also provide profiles for `docker`, `singularity` and `slurm` in case you don't want to build the image locally. 
 ```
-nextflow run main.nf -c tests/test_three_vcfs.config -profile docker
+nextflow run main.nf -c tests/test_three_vcfs.config -profile docker --map /path/to/hg19.txt.gz
 ```
 
 ## Sample Config
 ```
 params {
+    mode = "create"
+    map = "/path/to/hg19.txt.gz"
+    recom = true
     project = "three_vcfs"
     files   = "tests/input/three/*.vcf.gz"
     target_length = 20000000
 }
 ```
-Final msav data is written to output/${params.project}. 
+MSAV files are written to `output/${params.project}/msavs/`.

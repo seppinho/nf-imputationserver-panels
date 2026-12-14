@@ -6,3 +6,4 @@ work
 .DS_Store
 .nf-test
 .nf-test.log
+/files/genetic_map_*.txt.gz

@@ -1,15 +1,16 @@
 process CREATE_SITES {
     
-    publishDir params.output + '/sites', mode: 'copy'
+    publishDir params.output + '/sites', mode: 'copy', pattern: '*.sites.*'
     
     input:
     path(input)
 
     output:
     path("*.sites.*"), emit: sites_ch
+    path("*.chrom"), emit: chromosomes
     
     script:
-    def input_name = "$input".endsWith("vcf.gz") ? "$input".replaceAll('.vcf.gz', '') : "$input.baseName"
+    def input_name = ImputationPanelsUtil.inputStem(input)
     """
     echo -e "ID\tCHROM\tPOS\tREF\tALT\tAAF_ALL" > header
     bcftools +fill-tags "$input" -- -t AF | \\
@@ -17,5 +18,6 @@ process CREATE_SITES {
         | cat header - \
         | bgzip > "${input_name}".sites.gz
     tabix  -f  -s 2 -b 3 -e 3 -S 1 "${input_name}".sites.gz
+    tabix -l "${input_name}.sites.gz" > "${input_name}.chrom"
     """
 }

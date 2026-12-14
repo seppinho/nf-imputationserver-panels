@@ -12,7 +12,7 @@ process CONVERT {
     def input_name = "$input".replaceAll('.m3vcf.gz', '')
     
     """
-    minimac4 --update-m3vcf ${input} > ${input_name}.msav
+    minimac4 --update-m3vcf "${input}" -o "${input_name}.msav"
     rm ${input}
     """
 

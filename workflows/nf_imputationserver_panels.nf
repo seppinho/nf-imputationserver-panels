@@ -6,9 +6,10 @@ for (param in requiredParams) {
     if (params[param] == null) {
       exit 1, "Parameter ${param} is required."
     }
-}
 
+}
 params.output = "output/${params.project}"
+include { CREATE_EAGLE_BCF; COPY_EAGLE_MAP } from '../modules/local/create_eagle'
 include { CREATE_SITES  } from '../modules/local/create_sites'
 include { SHUFFLE  } from '../modules/local/shuffle'
 include { COMPRESS } from '../modules/local/compress'
@@ -16,35 +17,41 @@ include { CONVERT } from '../modules/local/convert'
 
 workflow NF_IMPUTATIONSERVER_PANELS {
 
-    files = Channel
-        .fromPath(params.files)
-
-    CREATE_SITES ( 
-        files
-    )
-    
-    if (params.mode == 'recom') {
-        if(params.target_length != 0) {
-
-            SHUFFLE ( 
-                files
-            )
-            files = SHUFFLE.out.recom_ch
-    
-        }
-
-        COMPRESS ( 
-            files
-        )
-    } 
-    else if (params.mode == 'convert') {
-        CONVERT ( 
-            files
-        )
+    if (!(params.mode in ['create', 'convert'])) {
+        error 'Use --mode create or --mode convert'
     }
-    else {
-        println "No mode detected for creating MSAV files"
+    if (!(params.recom instanceof Boolean)) {
+        error 'Use --recom true or false'
+    }
+
+    files = Channel.fromPath(params.files, checkIfExists: true)
+
+    if (params.mode == 'convert') {
+        CONVERT(files)
+    } else {
+        if (!(params.build in ['hg19', 'hg38'])) {
+            error 'Use --build hg19 or hg38'
+        }
+        if (!params.map || params.map instanceof Boolean) {
+            error 'Provide a genetic map file with --map for create mode'
+        }
+        def eagleMap = file(params.map, checkIfExists: true, glob: false)
+        if (!eagleMap.isFile()) {
+            error '--map must point to a single file'
+        }
+        COPY_EAGLE_MAP(eagleMap)
+        CREATE_EAGLE_BCF(files)
+        CREATE_SITES(files)
+
+        if (params.recom) {
+            SHUFFLE(files)
+            files = SHUFFLE.out.recom_ch
+        }
+        COMPRESS(files)
+
+        CREATE_SITES.out.chromosomes
+            .collect()
+            .map { metadata -> PanelManifest.render(metadata, params, eagleMap.name) }
+            .collectFile(name: 'cloudgene.yaml', storeDir: params.output)
     }
 }
-
-

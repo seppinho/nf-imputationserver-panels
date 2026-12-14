@@ -10,7 +10,7 @@ process SHUFFLE {
     
     script:
     def seed = ImputationPanelsUtil.getSeed()
-    def input_name = "$input".endsWith("vcf.gz") ? "$input".replaceAll('.vcf.gz', '') : "$input.baseName"
+    def input_name = ImputationPanelsUtil.inputStem(input)
      """
     echo $input_name   
     rand-recom $input --seed $seed --uniform --target-length ${params.target_length} -O ${params.recom_format_out} -o ${input_name}_recom.${params.recom_format_out}

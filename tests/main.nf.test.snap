@@ -1,27 +1,27 @@
 {
-    "Should create three shuffeled msav files": {
+    "Should create three msav files": {
         "content": [
             {
-                "tasksCount": 6,
+                "tasksCount": 10,
                 "tasksFailed": 0,
-                "tasksSucceeded": 6
+                "tasksSucceeded": 10
             }
         ],
-        "timestamp": "2026-12-14T14:29:29.303072",
+        "timestamp": "2026-12-14T15:05:54.370702",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.11.0"
         }
     },
-    "Should create three msav files from m3vcf": {
+    "Should create two msav files from m3vcf": {
         "content": [
             {
-                "tasksCount": 4,
+                "tasksCount": 2,
                 "tasksFailed": 0,
-                "tasksSucceeded": 4
+                "tasksSucceeded": 2
             }
         ],
-        "timestamp": "2026-12-14T14:29:33.197113",
+        "timestamp": "2026-12-14T15:05:58.303378",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.11.0"
