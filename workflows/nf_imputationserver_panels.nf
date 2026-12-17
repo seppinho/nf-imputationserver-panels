@@ -26,7 +26,7 @@ workflow NF_IMPUTATIONSERVER_PANELS {
         error 'Use --recom true or false'
     }
 
-    files = Channel.fromPath(params.files, checkIfExists: true)
+    def files = Channel.fromPath(params.files, checkIfExists: true)
 
     if (params.mode == 'convert') {
         CONVERT(files)
