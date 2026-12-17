@@ -12,7 +12,7 @@ process SELECT_SAMPLES {
         input.name.endsWith('.gz') ? 'z' : 'v'
     """
     mkdir selected
-    awk 'NF {print \$1}' ids.txt > ids
+    awk 'NR > 1 && NF {print \$1}' ids.txt > ids
     bcftools view -S ids -O$format -o "$output" "$input"
     """
 }
