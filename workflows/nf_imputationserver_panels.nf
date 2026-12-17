@@ -10,6 +10,7 @@ for (param in requiredParams) {
 }
 params.output = "output/${params.project}"
 include { CREATE_EAGLE_BCF; COPY_EAGLE_MAP } from '../modules/local/create_eagle'
+include { PANEL_REPORT } from '../modules/local/panel_report'
 include { CREATE_SITES  } from '../modules/local/create_sites'
 include { SHUFFLE  } from '../modules/local/shuffle'
 include { COMPRESS } from '../modules/local/compress'
@@ -18,8 +19,8 @@ include { SELECT_SAMPLES } from '../modules/local/select_samples'
 
 workflow NF_IMPUTATIONSERVER_PANELS {
 
-    if (!(params.mode in ['create', 'convert'])) {
-        error 'Use --mode create or --mode convert'
+    if (!(params.mode in ['create', 'convert', 'report'])) {
+        error 'Use --mode create, convert or report'
     }
     if (!(params.recom instanceof Boolean)) {
         error 'Use --recom true or false'
@@ -29,6 +30,11 @@ workflow NF_IMPUTATIONSERVER_PANELS {
 
     if (params.mode == 'convert') {
         CONVERT(files)
+    } else if (params.mode == 'report') {
+        def config = params.report_config ? file(params.report_config, checkIfExists: true, glob: false) : []
+        def sites = files.filter { it.name.endsWith('.sites') || it.name.endsWith('.sites.gz') }
+            .ifEmpty { error 'Provide .sites or .sites.gz files with --files' }
+        PANEL_REPORT(sites.toSortedList(), config, '')
     } else {
         if (!(params.build in ['hg19', 'hg38'])) {
             error 'Use --build hg19 or hg38'
@@ -57,6 +63,8 @@ workflow NF_IMPUTATIONSERVER_PANELS {
         COPY_EAGLE_MAP(eagleMap)
         CREATE_EAGLE_BCF(files)
         CREATE_SITES(files)
+        def sampleCount = CREATE_SITES.out.sample_count.first().map { it.text.trim().toInteger() }
+        PANEL_REPORT(CREATE_SITES.out.sites_ch.toSortedList(), [], sampleCount)
 
         if (params.recom) {
             SHUFFLE(files)

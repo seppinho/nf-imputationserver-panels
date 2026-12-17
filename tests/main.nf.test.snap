@@ -2,9 +2,9 @@
     "Should create three msav files": {
         "content": [
             {
-                "tasksCount": 10,
+                "tasksCount": 11,
                 "tasksFailed": 0,
-                "tasksSucceeded": 10
+                "tasksSucceeded": 11
             }
         ],
         "timestamp": "2026-12-14T15:05:54.370702",

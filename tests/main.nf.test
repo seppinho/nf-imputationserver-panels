@@ -71,6 +71,7 @@ nextflow_pipeline {
         then {
             assert workflow.success
             def output = path("$launchDir/output/test-samples")
+            assert output.resolve("panel_report.html").text.contains('Samples</div><div class="value">2</div>')
             def sites = output.resolve("sites/hapmap300.chr1.recode.sites.gz")
             sites.withInputStream { stream ->
                 new java.util.zip.GZIPInputStream(stream).withReader { reader ->
@@ -80,6 +81,23 @@ nextflow_pipeline {
             }
             assert output.resolve("msavs/hapmap300.chr1.recode.msav").size() > 0
             assert output.resolve("bcfs/hapmap300.chr1.recode.bcf").size() > 0
+        }
+    }
+
+    test("Report on existing sites without a map") {
+        when {
+            params {
+                project = "test-report"
+                mode = "report"
+                files = "$projectDir/tests/input/report/*"
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.trace.tasksCount == 1
+            def report = path("$launchDir/output/test-report/panel_report.html").text
+            assert report.contains("chr1.sites</li>")
+            assert report.contains("chr2.sites</li>")
         }
     }
 }

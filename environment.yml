@@ -7,3 +7,8 @@ dependencies:
   - bcftools=1.22
   - htslib=1.22  # bgzip and tabix
   - minimac4=4.1.6
+  - python>=3.10
+  - numpy
+  - pandas
+  - matplotlib-base
+  - pyyaml
