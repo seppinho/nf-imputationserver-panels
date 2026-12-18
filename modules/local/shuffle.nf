@@ -3,18 +3,15 @@ process SHUFFLE {
     publishDir params.output, mode: 'copy'
     
     input:
-    path(input)
+    tuple val(input_name), path(input, stageAs: 'source/*')
 
     output:
-    path("*_recom.${params.recom_format_out}"), emit: recom_ch
+    tuple val("${input_name}_recom"), path("*_recom.${params.recom_format_out}"), emit: recom_ch
     
     script:
     def seed = ImputationPanelsUtil.getSeed()
-    def input_name = ImputationPanelsUtil.inputStem(input)
      """
-    echo $input_name   
-    rand-recom $input --seed $seed --uniform --target-length ${params.target_length} -O ${params.recom_format_out} -o ${input_name}_recom.${params.recom_format_out}
-    rm $input
+    rand-recom "$input" --seed $seed --uniform --target-length ${params.target_length} -O ${params.recom_format_out} -o "${input_name}_recom.${params.recom_format_out}"
     """
 
 }

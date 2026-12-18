@@ -2,14 +2,14 @@ process CREATE_EAGLE_BCF {
     publishDir params.output + '/bcfs', mode: 'copy'
 
     input:
-    path input, stageAs: 'source/*'
+    tuple val(input_name), path(input, stageAs: 'source/*')
 
     output:
     path '*.bcf'
     path '*.bcf.csi'
 
     script:
-    def bcf = ImputationPanelsUtil.inputStem(input.fileName) + '.bcf'
+    def bcf = input_name + '.bcf'
     def prepare = input.name ==~ /.*\.bcf(\.gz)?/ ?
         "cp \"$input\" \"$bcf\"" :
         "bcftools view -Ob -o \"$bcf\" \"$input\""

@@ -11,13 +11,23 @@ nextflow_pipeline {
                 mode = "create"
                 map = "$projectDir/tests/input/example-map.txt"
                 recom = false
-                files = "$projectDir/tests/input/three/*.vcf.gz"
+                files = [
+                    "$projectDir/tests/input/vcf/*.vcf.gz",
+                    "$projectDir/tests/input/three/minimac_test{2,3}.50.vcf.gz"
+                ]
             }   
         }
 
         then {
             assert snapshot(workflow.trace).match()
             assert workflow.success
+            def output = path("$launchDir/output/test-job")
+            (1..3).each { chr ->
+                assert output.resolve("msavs/test-job.chr${chr}.msav").size() > 0
+                assert output.resolve("bcfs/test-job.chr${chr}.bcf.csi").size() > 0
+                assert output.resolve("sites/test-job.chr${chr}.sites.gz.tbi").size() > 0
+            }
+            assert output.resolve("cloudgene.yaml").text.contains('/msavs/test-job.chr$chr.msav')
         }
 
     }
@@ -54,8 +64,8 @@ nextflow_pipeline {
             def output = path("$launchDir/output/test-bcf")
             assert output.resolve("map/example-map.txt").text == path("$projectDir/tests/input/example-map.txt").text
             assert output.resolve("cloudgene.yaml").text.contains("/map/example-map.txt")
-            assert output.resolve("msavs/hapmap300.chr1.recode.msav").size() > 0
-            assert output.resolve("sites/hapmap300.chr1.recode.sites.gz").size() > 0
+            assert output.resolve("msavs/test-bcf.chr1.msav").size() > 0
+            assert output.resolve("sites/test-bcf.chr1.sites.gz").size() > 0
         }
     }
 
@@ -72,15 +82,15 @@ nextflow_pipeline {
             assert workflow.success
             def output = path("$launchDir/output/test-samples")
             assert output.resolve("panel_report.html").text.contains('Samples</div><div class="value">2</div>')
-            def sites = output.resolve("sites/hapmap300.chr1.recode.sites.gz")
+            def sites = output.resolve("sites/test-samples.chr1.sites.gz")
             sites.withInputStream { stream ->
                 new java.util.zip.GZIPInputStream(stream).withReader { reader ->
                     reader.readLine()
                     assert reader.readLine().tokenize().last() == "0.25"
                 }
             }
-            assert output.resolve("msavs/hapmap300.chr1.recode.msav").size() > 0
-            assert output.resolve("bcfs/hapmap300.chr1.recode.bcf").size() > 0
+            assert output.resolve("msavs/test-samples.chr1.msav").size() > 0
+            assert output.resolve("bcfs/test-samples.chr1.bcf").size() > 0
         }
     }
 
