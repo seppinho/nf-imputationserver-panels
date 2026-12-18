@@ -78,8 +78,10 @@ workflow NF_IMPUTATIONSERVER_PANELS {
         def references = panels.map { stem, input, sites, idx -> tuple(stem, input) }
         CREATE_EAGLE_BCF(references)
         PUBLISH_SITES(panels.map { stem, input, sites, idx -> tuple(stem, sites, idx) })
-        def sampleCount = CREATE_SITES.out.sample_count.first().map { it.text.trim().toInteger() }
-        PANEL_REPORT(PUBLISH_SITES.out.sites_ch.toSortedList(), [], sampleCount)
+        if (!params.skip_report) {
+            def sampleCount = CREATE_SITES.out.sample_count.first().map { it.text.trim().toInteger() }
+            PANEL_REPORT(PUBLISH_SITES.out.sites_ch.toSortedList(), [], sampleCount)
+        }
 
         if (params.recom) {
             SHUFFLE(references)

@@ -54,6 +54,7 @@ nextflow_pipeline {
         when {
             params {
                 project = "test-bcf"
+                skip_report = true
                 mode = "create"
                 map = "$projectDir/tests/input/example-map.txt"
                 files = "$projectDir/tests/input/bcf-gz/*.bcf.gz"
@@ -62,6 +63,7 @@ nextflow_pipeline {
         then {
             assert workflow.success
             def output = path("$launchDir/output/test-bcf")
+            assert !output.resolve("panel_report.html").exists()
             assert output.resolve("map/example-map.txt").text == path("$projectDir/tests/input/example-map.txt").text
             assert output.resolve("cloudgene.yaml").text.contains("/map/example-map.txt")
             assert output.resolve("msavs/test-bcf.chr1.msav").size() > 0
